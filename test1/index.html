@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Tizimi - Final</title>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning-bg: #fff1f2;
+            --warning-border: #fda4af;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --gray: #64748b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { background-color: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+        /* Header */
+        header {
+            background: var(--card-bg);
+            padding: 15px 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-weight: 800; font-size: 1.2rem; color: var(--primary); cursor: pointer; text-transform: uppercase; }
+        .nav-btn { background: transparent; border: 1px solid var(--gray); padding: 5px 12px; border-radius: 6px; color: var(--text); cursor: pointer; font-size: 0.85rem; }
+
+        /* Container */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px 15px;
+            flex: 1;
+            width: 100%;
+        }
+
+        /* Screens */
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeEffect 0.3s; }
+        @keyframes fadeEffect { from {opacity: 0; transform: translateY(5px);} to {opacity: 1; transform: translateY(0);} }
+
+        /* Home Cards */
+        .home-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-top: 40px;
+        }
+        @media (min-width: 600px) { .home-grid { grid-template-columns: 1fr 1fr; } }
+        
+        .mode-card {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            user-select: none; /* Matn belgilashni o'chirish */
+        }
+        .mode-card:hover { transform: translateY(-3px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); border-color: var(--primary); }
+        .mode-card:active { transform: scale(0.98); background: #f8fafc; }
+        
+        .mode-card h2 { color: var(--primary); margin-bottom: 10px; font-size: 1.5rem; }
+        .mode-card p { color: var(--gray); font-size: 0.95rem; line-height: 1.5; }
+
+        /* Questions */
+        .question-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            margin-bottom: 15px;
+        }
+        .q-header { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 0.85rem; color: var(--gray); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .q-text { font-size: 1.15rem; font-weight: 600; margin-bottom: 25px; line-height: 1.6; }
+        
+        .options-list { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            padding: 16px;
+            border-radius: 10px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text);
+            transition: all 0.2s;
+            position: relative;
+        }
+        .option-btn:hover { border-color: #cbd5e1; background: #fff; }
+        
+        /* Study Mode Styles */
+        .option-btn.correct { background: #dcfce7; border-color: var(--success); color: #14532d; }
+        .option-btn.wrong { background: #fee2e2; border-color: var(--danger); color: #7f1d1d; }
+
+        /* Exam Mode Styles */
+        .option-btn.selected { border-color: var(--primary); background: #eff6ff; color: var(--primary-dark); font-weight: 600; }
+
+        /* Exam Navigation Grid */
+        .exam-nav-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 6px;
+            margin-top: 15px;
+        }
+        .grid-item {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+        .grid-item.active { background: #fff; border: 2px solid var(--primary); color: var(--primary); transform: scale(1.1); }
+        .grid-item.answered { background: var(--primary); color: #fff; border: none; }
+
+        /* Buttons */
+        .controls { display: flex; gap: 12px; margin-top: 25px; }
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+        .btn-prev { background: #e2e8f0; color: #334155; }
+        .btn-next { background: var(--primary); color: #fff; }
+        .btn-next:disabled { background: #94a3b8; cursor: not-allowed; opacity: 0.7; }
+        .btn-finish { background: var(--danger); color: #fff; }
+
+        /* Results */
+        .result-summary { text-align: center; background: var(--card-bg); padding: 30px; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 25px; }
+        .score-display { font-size: 3rem; font-weight: 800; color: var(--primary); margin: 10px 0; }
+        
+        .result-item { background: var(--card-bg); border: 1px solid #e2e8f0; border-radius: 10px; padding: 15px; margin-bottom: 12px; }
+        .result-item.skipped { border: 2px solid var(--warning-border); background: var(--warning-bg); }
+        .skipped-label { color: var(--danger); font-weight: bold; font-size: 0.8rem; display: block; margin-bottom: 5px; text-transform: uppercase; }
+
+        .res-opt { padding: 10px; margin: 5px 0; border-radius: 6px; font-size: 0.95rem; border: 1px solid transparent; }
+        .res-opt.is-correct { background: #dcfce7; color: #15803d; border-color: #86efac; font-weight: 600; }
+        .res-opt.user-wrong { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; text-decoration: line-through; }
+.btn-link {
+            background: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .subject-card:hover .btn-link { background: var(--primary-dark); }
+        /* Mobile */
+        @media (max-width: 480px) {
+            .exam-nav-grid { gap: 3px; }
+            .grid-item { font-size: 0.65rem; border-radius: 4px; }
+            .btn { font-size: 0.9rem; padding: 12px; }
+            .mode-card { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo" onclick="app.goHome()">TEST MASTER</div>
+        <button class="nav-btn" onclick="app.goHome()">Chiqish</button>
+    </header>
+
+    <div class="container">
+        
+        <!-- 1. BOSH SAHIFA -->
+        <div id="home-screen" class="screen active">
+            <div class="home-grid">
+                <!-- onclick hodisalari JS yuklangandan keyin ishlaydi -->
+                <div class="mode-card" onclick="app.startStudyMode()">
+                    <h2>📖 Yodlash</h2>
+                    <p>Barcha savollar ketma-ketlikda. <br>To'g'ri javobni o'rganish rejimi.</p>
+                </div>
+                <div class="mode-card" onclick="app.startExamMode()">
+                    <h2>📝 Test Yechish</h2>
+                    <p>Random savollar (max 20 ta). <br>Natija va xatolarni tahlil qilish.</p>
+                </div>
+				<a href="../index.html"> <div class="btn-link">Ortga</div></a>
+            </div>
+        </div>
+
+        <!-- 2. YODLASH SAHIFASI -->
+        <div id="study-screen" class="screen">
+            <div class="question-card">
+                <div class="q-header">
+                    <span id="study-counter">0/0</span>
+                    <span>YODLASH</span>
+                </div>
+                <div id="study-question-text" class="q-text">Savol...</div>
+                <div id="study-options" class="options-list"></div>
+            </div>
+            <div class="controls">
+                <button class="btn btn-prev" onclick="app.studyPrev()">Orqaga</button>
+                <button id="study-next-btn" class="btn btn-next" onclick="app.studyNext()" disabled>Keyingi</button>
+            </div>
+        </div>
+
+        <!-- 3. TEST YECHISH (EXAM) SAHIFASI -->
+        <div id="exam-screen" class="screen">
+            <div class="question-card">
+                <div class="q-header">
+                    <span id="exam-counter">Savol: 1</span>
+                    <span style="color:var(--danger)">SINOV</span>
+                </div>
+                <div id="exam-question-text" class="q-text">Savol...</div>
+                <div id="exam-options" class="options-list"></div>
+            </div>
+
+            <!-- Navigatsiya paneli (kichik kataklar) -->
+            <div id="exam-grid" class="exam-nav-grid"></div>
+
+            <div class="controls">
+                <button class="btn btn-prev" onclick="app.examPrev()">Orqaga</button>
+                <button class="btn btn-finish" onclick="app.finishExam()">Yakunlash</button>
+                <button class="btn btn-next" onclick="app.examNext()">Keyingi</button>
+            </div>
+        </div>
+
+        <!-- 4. NATIJA SAHIFASI -->
+        <div id="result-screen" class="screen">
+            <div class="result-summary">
+                <h3>Sizning Natijangiz</h3>
+                <div class="score-display"><span id="res-score">0</span> / <span id="res-total">0</span></div>
+                <p id="res-percent" style="color:var(--gray); font-weight:600;">0%</p>
+                <button class="btn btn-next" style="margin-top:20px;" onclick="app.goHome()">Bosh sahifaga qaytish</button>
+            </div>
+            <div id="detailed-results"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // ----------------------------------------------------
+        // TESTLAR BAZASI (JSON)
+        // Shuyerga o'zingizning barcha testlaringizni qo'ying.
+        // Hozir sun'iy ko'paytirish YO'Q. Borini chiqaradi.
+        // ----------------------------------------------------
+        
+        const rawTests = [
+  {
+    id: 1,
+    question: "1.DMED tizimida avtorizatsiya qanday amalga oshiriladi?",
+    options: ["Login va parol orqali", "Elektron pochta orqali", "JSHSHIR va himoya kodi orqali", "Telefon raqami orqali"],
+    answer: "JSHSHIR va himoya kodi orqali"
+  },
+  {
+    id: 2,
+    question: "2.DMED tizimini joriy etishning asosiy vazifalari qanday?",
+    options: ["Dori vositalarini hisobga olish", "Elektron tibbiy hujjatlarni joriy etish", "Muassasa byudjetini nazorat qilish", "Barcha javoblar to'g'ri"],
+    answer: "Barcha javoblar to'g'ri"
+  },
+  {
+    id: 3,
+    question: "3.DMED qo'llab-quvvatlash xizmati bilan qanday usullar orqali bog'lanish mumkin?",
+    options: ["DMED tizimida qo'llab-quvvatlash xizmati yo'q", "Telefon raqami va Telegram bot orqali", "Telefon raqami, Telegram bot va chat orqali", "Telefon raqami va tizimdagi chat orqali"],
+    answer: "Telefon raqami, Telegram bot va chat orqali"
+  },
+  {
+    id: 4,
+    question: "4.Bemor qaysi mobil ilova orqali shifokorga yozilishi mumkin?",
+    options: ["DMED PRO", "DMED MONITOR", "MY GOV", "DMED"],
+    answer: "DMED"
+  },
+  {
+    id: 5,
+    question: "5.DMED tizimida bemorning yagona identifikatori (Med ID) qanday beriladi?",
+    options: ["Tizimda Med ID yo'q", "Med ID tizim tomonidan avtomatik ravishda beriladi", "Shifokor bemorga Med ID beradi", "Bemor o'zi uchun Med ID tanlaydi"],
+    answer: "Med ID tizim tomonidan avtomatik ravishda beriladi"
+  },
+  {
+    id: 6,
+    question: "6.Bemor o'zini poliklinikaga mustaqil ravishda biriktirishi mumkinmi?",
+    options: ["Yo'q, faqat shifokor biriktira oladi", "Ha, mobil ilova yoki MyGov orqali"],
+    answer: "Ha, mobil ilova yoki MyGov orqali"
+  },
+  {
+    id: 7,
+    question: "7.DMED tizimida rasmiy hujjat aylanishi reestri sifatida qaysi internet-manba ishlatiladi?",
+    options: ["dmed.uz.docs", "DMED tizimida hujjat aylanishi reestri yo'q", "documents.dmed.uz", "docs.dmed.uz"],
+    answer: "docs.dmed.uz"
+  },
+  {
+    id: 8,
+    question: "8.DMED tizimida qanday maxfiylik turi mavjud?",
+    options: ["Shifokor darajasidagi maxfiylik", "Tuman darajasidagi maxfiylik", "Muassasa darajasidagi maxfiylik", "Tizimda maxfiylik yo'q"],
+    answer: "Shifokor darajasidagi maxfiylik"
+  },
+  {
+    id: 9,
+    question: "9.Bemor birinchi marta DTMga murojaat qilganda qabulga yozish qanday amalga oshiriladi?",
+    options: ["Med ID bo'yicha", "MyID bo'yicha", "Pasport ma'lumotlari/tug'ilganlik haqidagi guvohnoma bo'yicha", "Bemorning FISH/Med ID bo'yicha"],
+    answer: "Pasport ma'lumotlari/tug'ilganlik haqidagi guvohnoma bo'yicha"
+  },
+  {
+    id: 10,
+    question: "10.Bemorni qayta qabulga yozish uchun qanday ma'lumotlar zarur?",
+    options: ["Med ID/MyID", "MyID/Med ID/bemorning FISH", "Med ID/tug'ilganlik haqidagi guvohnoma/pasport", "Pasport/tug'ilganlik haqidagi guvohnoma"],
+    answer: "MyID/Med ID/bemorning FISH"
+  },
+  {
+    id: 11,
+    question: "11.Birinchi tashrif paytida bemorning rasmini qanday to'g'ri olish kerak?",
+    options: ["Barcha javoblar to'g'ri", "MyID bo'limiga o'tib, \"bemorni fotoga olish\" tugmasini bosish", "Bemorni topish, \"fotoni yangilash\" tugmasini bosish", "Bemorni topish, \"yangilash\" tugmasini bosish, keyin bemorni fotoga olish"],
+    answer: "Bemorni topish, \"yangilash\" tugmasini bosish, keyin bemorni fotoga olish"
+  },
+  {
+    id: 12,
+    question: "12.Hujjatlari yo'q bemorni qo'shishda qaysi maydonlarni to'ldirish kerak?",
+    options: ["FISH/tug'ilgan sana/jins", "FISH/jins", "FISH/tug'ilgan sana", "Bunday imkon yo'q"],
+    answer: "FISH/tug'ilgan sana/jins"
+  },
+  {
+    id: 13,
+    question: "13.Tizimda xorijiy bemor (norezident)ni qidirish qanday ma'lumotlar bo'yicha amalga oshiriladi?",
+    options: ["Pasport ma'lumotlari bo'yicha", "MyID bo'yicha", "FISH yoki tibbiy karta bo'yicha", "To'g'ri javob yo'q"],
+    answer: "Pasport ma'lumotlari bo'yicha"
+  },
+  {
+    id: 14,
+    question: "14.\"Qabullar-Aktiv\" bo'limida bemorlarning qanday statuslari mavjud?",
+    options: ["Taklif qilingan/qabulda", "Tugatilgan/bekor qilingan", "Navbatda/qabulda", "Taklif qilingan/qabulda/navbatda"],
+    answer: "Taklif qilingan/qabulda/navbatda"
+  },
+  {
+    id: 15,
+    question: "15.Reimbursatsiya va oddiy retsept o'rtasida qanday farq bor?",
+    options: ["Ikkala retseptni ham bemor Sug'urta fondi hisobiga bepul asosda oladi", "Reimbursatsiya retseptlari Sug'urta fondi hisobiga qoplanadi, oddiylarini bemor o'z hisobidan", "Oddiy retseptlarni bemor bepul oladi, reimbursatsiyani o'z hisobiga sotib oladi", "To'g'ri javob yo'q"],
+    answer: "Reimbursatsiya retseptlari Sug'urta fondi hisobiga qoplanadi, oddiylarini bemor o'z hisobidan"
+  },
+  {
+    id: 16,
+    question: "16.Reimbursatsiya retseptida \"Tabletka\" chiqarish shakli bo'lgan preparatni bemorga qancha miqdorda yozish mumkin?",
+    options: ["Sug'urta fondi har bir konkret savdo nomi uchun belgilagan miqdorda", "30 yoki 60 dona miqdorida", "60 donagacha miqdorida", "30 donagacha miqdorida"],
+    answer: "30 yoki 60 dona miqdorida"
+  },
+  {
+    id: 17,
+    question: "17.Shifokor yoki amaliyotchi hamshira bemorni ko'rigini boshlash uchun qanday harakatlarni qilishi kerak?",
+    options: ["\"Qabullar-Aktiv\" bo'limida bemorni topish, qabulni boshlash, bemorni qabulga chaqirish", "\"Qabullar-Aktiv\" bo'limida bemorni topish, uni qabulga chaqirish, yangi murojaat epizodini yaratish", "\"Qabullar-Aktiv\" bo'limida bemorni topish, uni qabulga chaqirish, yangi murojaat epizodini yaratish", "\"Qabullar-Aktiv\" bo'limida bemorni topish, uni qabulga chaqirish, qabulni boshlash"],
+    answer: "\"Qabullar-Aktiv\" bo'limida bemorni topish, uni qabulga chaqirish, qabulni boshlash"
+  },
+  {
+    id: 18,
+    question: "18.Shifokor boshqa mutaxassisga yozilgan bemorni qabul qila oladimi?",
+    options: ["Yo'q", "Ha"],
+    answer: "Ha"
+  },
+  {
+    id: 19,
+    question: "19.Bemorni vaqtga emas, balki jonli navbatga yozish mumkinmi? Masalan, vaqtga barcha yozuvlar band bo'lsa.",
+    options: ["Yo'q, jonli navbatga yozish mavjud emas, bemorni faqat vaqtga yozish mumkin", "Ha, lekin faqat shifokorda jonli navbat bo'yicha qabul funksiyasi yoqilgan bo'lsa", "Ha, bemorni jonli navbatga yozish mumkin, lekin faqat joriy sanaga", "Ha, bemorni jonli navbatga har qanday sanaga yozish mumkin"],
+    answer: "Ha, bemorni jonli navbatga yozish mumkin, lekin faqat joriy sanaga"
+  },
+  {
+    id: 20,
+    question: "20.Shifokor ko'rik paytida bemorni boshqa mutaxassisga yo'naltira oladimi?",
+    options: ["Yo'q, bu faqat registratorga ruxsat etilgan", "Ha, oladi, murojaat epizodidagi \"+Uchrashuv\" tugmasi orqali"],
+    answer: "Ha, oladi, murojaat epizodidagi \"+Uchrashuv\" tugmasi orqali"
+  },
+  {
+    id: 21,
+    question: "21.Qanday davolash turi bilan yo'naltirish uchun direktor tasdig'i kerak emas?",
+    options: ["Statsionar", "Ambulator"],
+    answer: "Ambulator"
+  },
+  {
+    id: 22,
+    question: "22.Gospitalizatsiya yo'naltirishisiz bemorni statsionarga rasmiylashtirish mumkinmi?",
+    options: ["Ha, bemorni yo'naltirishsiz rasmiylashtirish mumkin", "Yo'q, statsionarga rasmiylashtirish uchun mutlaqo yo'naltirish zarur"],
+    answer: "Yo'q, statsionarga rasmiylashtirish uchun mutlaqo yo'naltirish zarur"
+  },
+  {
+    id: 23,
+    question: "23.Bemor profilida qanday ma'lumotlarni ko'rish mumkin?",
+    options: ["Barcha javoblar to'g'ri", "Biriktirish/so'rovnomalar/qarindoshlar/o'lim haqida ma'lumot", "Shaxsiy ma'lumotlar/pasport ma'lumotlari/manzil/boshqa", "Ish haqida/aloqa ma'lumotlari/hujjatlar"],
+    answer: "Barcha javoblar to'g'ri"
+  },
+  {
+    id: 24,
+    question: "24.O'tkazilgan skrining ma'lumotlarini tahrirlash mumkinmi?",
+    options: ["Yo'q, mumkin emas", "Ha, har qanday vaqtda mumkin", "Ha, lekin faqat to'ldirgandan keyin bir soat ichida", "Ha, lekin faqat to'ldirgandan keyin 24 soat ichida"],
+    answer: "Ha, lekin faqat to'ldirgandan keyin 24 soat ichida"
+  },
+  {
+    id: 25,
+    question: "25.Bemorning antropometrik ma'lumotlari qayerga kiritiladi?",
+    options: ["Kasallik tarixidagi \"Antropometriya\" bo'limiga \"Yangilash\" tugmasi orqali", "Murojaat epizodidagi \"Antropometriya\" bo'limiga \"Yangilash\" tugmasi orqali", "Profildagi \"Antropometriya\" bo'limiga \"Yangilash\" tugmasi orqali", "Tibbiy kartadagi \"Antropometriya\" bo'limiga \"Yangilash\" tugmasi orqali"],
+    answer: "Murojaat epizodidagi \"Antropometriya\" bo'limiga \"Yangilash\" tugmasi orqali"
+  },
+  {
+    id: 26,
+    question: "26.Shifokor bemorning ko'rik tarixini ko'ra oladimi?",
+    options: ["Ha, bemor tibbiy kartasidagi \"Ko'riklar\" bo'limida", "Ha, bemor tibbiy kartasidagi \"Joriy ko'rik\" bo'limida", "Ha, bemor tibbiy kartasidagi \"Diagnostika\" bo'limida", "Yo'q, ko'ra olmaydi"],
+    answer: "Ha, bemor tibbiy kartasidagi \"Ko'riklar\" bo'limida"
+  },
+  {
+    id: 27,
+    question: "27.Xodimlardan kimlar reimbursatsiya retseptlarini yoza oladi?",
+    options: ["Oila shifokorlari", "Amaliyotchi hamshira", "Tor mutaxassislar", "Barcha shifokorlar"],
+    answer: "Barcha shifokorlar"
+  },
+  {
+    id: 28,
+    question: "28.Bemorni patronaj rejasiga qo'shish uchun qanday harakatlarni qilish kerak?",
+    options: ["\"Patronaj-Rejalashtirilgan\" bo'limida bemorni topish, amaliyotchi hamshirani tanlash", "\"Patronaj-Rejalashtirish\" bo'limida bemorni topish", "PatronajRejalashtirish bolimida bemorni topish, patronaj hamshirasini tanlash, belgi qo'yish"],
+    answer: "PatronajRejalashtirish bolimida bemorni topish, patronaj hamshirasini tanlash, belgi qo'yish"
+  },
+  {
+    id: 29,
+    question: "29.Bemorga bir vaqtning o'zida bir nechta analizni tayinlash mumkinmi?",
+    options: ["Har bir guruhdan bittadan analizni tanlash mumkin", "Yo'q, faqat bitta analizni tanlash mumkin", "Faqat bitta guruh doirasida bir nechta analizni tanlash mumkin", "Ha, turli guruhlardan bir nechta analizni birdan tanlash mumkin"],
+    answer: "Ha, turli guruhlardan bir nechta analizni birdan tanlash mumkin"
+  },
+  {
+    id: 30,
+    question: "30.Fizioterapevtik kursni qo'shish uchun nima qilish kerak?",
+    options: ["Yaratilgan davolash sahifasida \"Davolash rejasini qo'shish\" tugmasi bosish \"Fizioterapiya\"ni tanlash", "Murojaat epizodida \"+ Fizioterapiya\" tugmasini bosish", "Kasallik tarixida \"+ Fizioterapiya\" tugmasini bosish", "Bemorning tibbiy kartasidagi \"Davolash kursi\" bo'limchasida \"Fizioterapiya\" tugmasini bosish"],
+    answer: "Yaratilgan davolash sahifasida \"Davolash rejasini qo'shish\" tugmasi bosish \"Fizioterapiya\"ni tanlash"
+  },
+  {
+    id: 31,
+    question: "31.Bemorning tibbiy kartasidagi \"Joriy ko'rik\" bo'limida \"Homiladorlik (Hisobga olish)\" murojaat epizodi avtomatik yaratilishi uchun nima qilish kerak?",
+    options: ["Bemorning tibbiy kartasida homilaor anketasini to'ldirish", "Bemorni homiladorlik hisobiga qo'yish", "\"Qabullar\" bo'limida murojaat turini \"Homiladorlik (Hisobga olish)\" tanlash", "Murojaat epizodida O00-O99 guruhidan (homiladorlik tug'ish tug'ishdan keyingi davr) diagnoz tanlash"],
+    answer: "Murojaat epizodida O00-O99 guruhidan (homiladorlik tug'ish tug'ishdan keyingi davr) diagnoz tanlash"
+  },
+  {
+    id: 32,
+    question: "32.Biksni qayta sterilizatsiyaga yuborish mumkinmi?",
+    options: ["Ha, mumkin", "Ha, mumkin, lekin faqat ruxsat olgandan keyin", "Ha, mumkin, lekin faqat yangi biks yaratib", "Yo'q, mumkin emas"],
+    answer: "Ha, mumkin"
+  },
+  {
+    id: 33,
+    question: "33.Bemorga qanday sog'liq guruhlarini ko'rsatish mumkin?",
+    options: ["To'g'ri javob yo'q", "I-II-III guruhlar", "I-II-III-IV guruhlar", "I-II guruh"],
+    answer: "I-II-III-IV guruhlar"
+  },
+  {
+    id: 34,
+    question: "34.Tizimga yangi foydalanuvchi qanday qo'shiladi?",
+    options: ["Foydalanuvchilar/xodimlar bo'limida", "Xodimlar tizimga avtomatik qo'shiladi", "Buxgalteriya bo'limida", "Foydalanuvchilar/shifokorlar bo'limida"],
+    answer: "Foydalanuvchilar/xodimlar bo'limida"
+  },
+  {
+    id: 35,
+    question: "35.Bitta xodimga bir nechta rolni biriktirish mumkinmi?",
+    options: ["Yo'q", "Ha"],
+    answer: "Ha"
+  },
+  {
+    id: 36,
+    question: "36.Jurnallarni qaysi bo'limda ko'rish mumkin?",
+    options: ["Hujjatlar – jurnallar bo'limida", "Hujjatlar – jurnallar uchun ma'lumot kiritish bo'limida", "Tizimda bunday imkon yo'q", "Hujjatlar – SSV hisobotlari bo'limida"],
+    answer: "Hujjatlar – jurnallar bo'limida"
+  },
+  {
+    id: 37,
+    question: "37.Tizimda avtomatik shakllantirilgan jurnallardagi ma'lumotlar qancha tez yangilanadi?",
+    options: ["Ma'lumotlar tizimga kiritilgandan so'ng 10 daqiqa ichida yangilanadi", "Ma'lumotlar jurnalda keyingi kun ertalabigacha ko'rinadi", "Ma'lumotlar tizimga kiritilgandan so'ng soat ichida yangilanadi", "Ma'lumotlar tizimga kiritilgandan so'ng darhol yangilanadi"],
+    answer: "Ma'lumotlar tizimga kiritilgandan so'ng darhol yangilanadi"
+  },
+  {
+    id: 38,
+    question: "38.Natijasi kiritilgan analizni bekor qilish mumkinmi?",
+    options: ["Ha", "Yo'q"],
+    answer: "Yo'q"
+  },
+  {
+    id: 39,
+    question: "39.Hamshiraga qanday bo'limlar ochiq?",
+    options: ["Qabullar/bemorlar/patronaj/ombor", "Qabullar/bemorlar/patronaj", "Qabullar/bemorlar/patronaj/statsionar", "Qabullar/bemorlar/patronaj/statsionar/ombor"],
+    answer: "Qabullar/bemorlar/patronaj/statsionar/ombor"
+  },
+  {
+    id: 40,
+    question: "40.Davolash kursi paytida preparatga allergik reaktsiya ko'rsatilgandan so'ng amalni bekor qilish mumkinmi?",
+    options: ["Ha, lekin faqat amal boshqa mutaxassis tomonidan tasdiqlanmagan bo'lsa", "Yo'q, mumkin emas", "Ha, lekin faqat ko'rsatilgandan keyin bir soat ichida", "Ha, mumkin"],
+    answer: "Ha, mumkin"
+  },
+  {
+    id: 41,
+    question: "41.Agar shifokor murojaat epizodidan bemorni gospitalizatsiyaga yo'naltirsa, nimani qilmaganda u gospitalizatsiya yo'naltirishini yarata olmaydi?",
+    options: ["Murojaat epizodida bemorni d-hisobga qo'ymaganda", "Murojaat epizodidan yo'naltirish yaratish uchun hech qanday majburiy shartlar yo'q", "Murojaat epizodida murojaat sababini ko'rsatmaganda", "Murojaat epizodida MKB-10 bo'yicha hech bo'lmaganda bitta diagnoz qo'ymaganda"],
+    answer: "Murojaat epizodida MKB-10 bo'yicha hech bo'lmaganda bitta diagnoz qo'ymaganda"
+  },
+  {
+    id: 42,
+    question: "42.Yo'naltirish yaratishda bir nechta gospitalizatsiya maqsadini tanlash mumkinmi?",
+    options: ["Yo'q, mumkin emas", "Ha, mumkin"],
+    answer: "Ha, mumkin"
+  },
+  {
+    id: 43,
+    question: "43.Poliklinikadan gospitalizatsiyaga yo'naltirilgan bemorlar tizimning qaysi bo'limiga tushadi?",
+    options: ["Gospitalizatsiya -> Yaratilgan", "Qabul bo'limi -> Yo'llanmalar", "Qabullar -> Aktiv", "Statsionar -> Jarayonda"],
+    answer: "Gospitalizatsiya -> Yaratilgan"
+  },
+  {
+    id: 44,
+    question: "44.Shifokor qaysi statsionar ko'rigini faqat bir marta o'tkazish oladi?",
+    options: ["Tor mutaxassis ko'rigi", "Barcha ko'riklarni necha marta bo'lishidan qilish mumkin", "Bo'limdagi ko'rik", "Birlamchi ko'rik"],
+    answer: "Birlamchi ko'rik"
+  },
+  {
+    id: 45,
+    question: "45.Bemorni statsionarga rasmiylashtirganda nima avtomatik ochiladi?",
+    options: ["Tibbiy karta", "Profil", "Hech narsa ochilmaydi", "Kasallik tarixi"],
+    answer: "Kasallik tarixi"
+  },
+  {
+    id: 46,
+    question: "46.Kasallik tarixida 096 formasini ochish uchun qanday amalni bajarish kerak?",
+    options: ["096 forma faqat tug'ruqxona va perznatal markazlarda avtomatik ochiladi", "Joylashtirshda gospitalizatsiya maqsadini faqat \"Tug'ish\" tanlash", "Bemorni tug'ruqxonaga joylashtirisin", "Bemor ayol jinsida bo'lishi kerak"],
+    answer: "096 forma faqat tug'ruqxona va perznatal markazlarda avtomatik ochiladi"
+  },
+  {
+    id: 47,
+    question: "47.Bemorni statsionarning boshqa bo'limiga ko'chirish mumkinmi?",
+    options: ["Yo'q, mumkin emas, ko'chirish faqat joriy bo'lim ichida mavjud", "Ha, mumkin, agar boshqa bo'limda bo'sh palatalar bo'lsa"],
+    answer: "Ha, mumkin, agar boshqa bo'limda bo'sh palatalar bo'lsa"
+  },
+  {
+    id: 48,
+    question: "48.Gospitalizatsiyani tugatish uchun qaysi hujjat mutlaqo to'ldirilishi kerak?",
+    options: ["Klinik diagnoz asoslashi", "Chiqarish epikrizi", "Bo'limdagi ko'rik", "Bosqichma-bosqich epikriz"],
+    answer: "Chiqarish epikrizi"
+  },
+  {
+    id: 49,
+    question: "49.Hamshira qaysi omborning tovar qoldiqlarini ko'rib chiqishga ruxsati bor?",
+    options: ["Ombor mudiri uni biriktirgan omborning tovar qoldiqlari", "Barcha omborlarning tovar qoldiqlari", "Hamshirada biror omborning tovar qoldiqlarini ko'rib chiqish imkoniyati yo'q", "Markaziy ombordagi tovar qoldiqlari"],
+    answer: "Ombor mudiri uni biriktirgan omborning tovar qoldiqlari"
+  },
+  {
+    id: 50,
+    question: "50.Laborant tahlil natijalarini tizimga kiritgandan so'ng nima qilish kerak?",
+    options: ["Tahlilni shifokorga yuborish", "Tahlilni chop etish", "Tahlilni bemorga yuborish", "Tahlilni tasdiqlash"],
+    answer: "Tahlilni tasdiqlash"
+  },
+  {
+    id: 51,
+    question: "51.Kursorni harakatlantirish uchun qaysi qurilma ishlatiladi?",
+    options: ["Sichqoncha (Mouse)", "Klaviatura", "Skanner", "Mikrofon"],
+    answer: "Sichqoncha (Mouse)"
+  },
+  {
+    id: 52,
+    question: "52.Skanner nima?",
+    options: ["Ma'lumotlarni doimiy saqlash uchun ishlatiladi", "Video chiqishni monitorga uzatuvchi qurilma", "Grafik protsessor turi", "Qog'ozdagi ma'lumotni (rasm, matn) kompyuterga o'tkazuvchi qurilma"],
+    answer: "Qog'ozdagi ma'lumotni (rasm, matn) kompyuterga o'tkazuvchi qurilma"
+  },
+  {
+    id: 53,
+    question: "53.Printer qaysi turga kiradi?",
+    options: ["Xotira qurilmas", "Chiqish qurilmasi", "Tarmoq qurilmasi", "Kirish qurilmasi"],
+    answer: "Chiqish qurilmasi"
+  },
+  {
+    id: 54,
+    question: "54.Modem vazifasi nima?",
+    options: ["Operatsion tizimni ishga tushirish", "Grafik ma'lumotlarni qayta ishlash", "Raqamli signallarni analog signalga va aksincha aylantirish", "Ma'lumotlarni doimiy saqlash"],
+    answer: "Raqamli signallarni analog signalga va aksincha aylantirish"
+  },
+  {
+    id: 55,
+    question: "55.Operatsion tizimning asosiy vazifalaridan biri nima?",
+    options: ["Kompyuterni o'chirish", "Faqat grafik interfeys ko'rsatish", "Faqat xotirani boshqarish", "Resurslarni boshqarish"],
+    answer: "Resurslarni boshqarish"
+  },
+  {
+    id: 56,
+    question: "56.Operatsion tizimlar turlariga misol keltiring",
+    options: ["Chrome, opera, linux", "Android, yandex, korzinka", "Mozilla firefox, desktop, microsoft edge", "Desktop (Windows), Server (Windows Server), Mobil (Android/iOS), Real-Time (RTOS)"],
+    answer: "Desktop (Windows), Server (Windows Server), Mobil (Android/iOS), Real-Time (RTOS)"
+  },
+  {
+    id: 57,
+    question: "57.Microsoft Word dasturi nima uchun ishlatiladi?",
+    options: ["Kod yozish", "Animatsiya qilish", "Matnli hujjatlar yaratish va tahrirlash", "Video tahrirlash"],
+    answer: "Matnli hujjatlar yaratish va tahrirlash"
+  },
+  {
+    id: 58,
+    question: "58.Wordda fayl kengaytmasi qanday?",
+    options: ["pptx", "html", "xlsx", "docx"],
+    answer: "docx"
+  },
+  {
+    id: 59,
+    question: "59.Word dasturida yangi hujjat qanday yaratiladi?",
+    options: ["insert -> new page", "File -> New menyusidan", "edit -> create", "format -> start"],
+    answer: "File -> New menyusidan"
+  },
+  {
+    id: 60,
+    question: "60.Ctrl + B tugmalari nima vazifa bajaradi?",
+    options: ["Matnni pastga siljitadi", "Matnni o'chiradi", "Matnni qalin qiladi", "Matnni pastga suradi"],
+    answer: "Matnni qalin qiladi"
+  },
+  {
+    id: 61,
+    question: "61.Wordda shrift (font) o'lchami qayerdan sozlanadi?",
+    options: ["Insert -> Shapes menyusida", "Insert -> Link yordamida", "Insert -> Table menyusidan", "Home -> Font size qutisidan"],
+    answer: "Home -> Font size qutisidan"
+  },
+  {
+    id: 62,
+    question: "62.Sahifa raqamini qanday qo'shish mumkin?",
+    options: ["Design -> page number", "File -> save as", "Insert -> Page Number", "Review -> add page"],
+    answer: "Insert -> Page Number"
+  },
+  {
+    id: 63,
+    question: "63.Ctrl + S tugmalari nima uchun ishlatiladi?",
+    options: ["Hujjatni yopish uchun", "Hujjatni saqlash uchun", "Yangi hujjat ochish uchun", "Hujjatni chop etish uchun"],
+    answer: "Hujjatni saqlash uchun"
+  },
+  {
+    id: 64,
+    question: "64.Wordda hujjatga rasmni qanday qo'shiladi?",
+    options: ["Insert -> Picture menyusidan", "Home menyusida Numbering tugmasi bilan", "Home menyusidagi Font size qutisidan", "Insert -> Table menyusidan"],
+    answer: "Insert -> Picture menyusidan"
+  },
+  {
+    id: 65,
+    question: "65.Ctrl + C va Ctrl + V nima vazifani bajaradi?",
+    options: ["Nusxa oilsh va joylashtirish", "Hujjatni yopish", "Matnni qalin qilish", "Jadval qo'shish"],
+    answer: "Nusxa oilsh va joylashtirish"
+  },
+  {
+    id: 66,
+    question: "66.Word hujjatini qanday chop etiladi?",
+    options: ["Review -> Layout", "Insert -> Save", "File -> Print orqali", "Design -> Print"],
+    answer: "File -> Print orqali"
+  },
+  {
+    id: 67,
+    question: "67.Wordda jadval (table) qanday qo'shiladi?",
+    options: ["Home menyusida Numbering tugmasi bilan", "Layout -> Columns -> Two tanlanadi", "Insert -> Table menyusidan", "Insert -> Link yordamida"],
+    answer: "Insert -> Table menyusidan"
+  },
+  {
+    id: 68,
+    question: "68.Hujjatni qanday saqlash mumkin?",
+    options: ["File -> Save yoki Ctrl + S", "Ctrl + P", "Ctrl + B yoki File -> Save", "View -> Zoom"],
+    answer: "File -> Save yoki Ctrl + S"
+  },
+  {
+    id: 69,
+    question: "69.Qaysi menyuda 'Bold', 'Italic', 'Underline' opsiyalari mavjud?",
+    options: ["Insert -> Chart menyusida", "Insert -> Text Box", "Home menyusining Font guruhida", "Design menyusida"],
+    answer: "Home menyusining Font guruhida"
+  },
+  {
+    id: 70,
+    question: "70.Ctrl + Z qanday vazifa bajaradi?",
+    options: ["Belgilangan matnni o'chirish", "Nusxa olish", "Matnni qalin qilish", "Oxirgi amalni bekor qilish (undo)"],
+    answer: "Oxirgi amalni bekor qilish (undo)"
+  },
+  {
+    id: 71,
+    question: "71.Qanday qilib hujjatni parol bilan himoyalash mumkin?",
+    options: ["File -> Protect Document -> Encrypt with Password", "F5 tugmasi", "Word'da Insert -> Page Number", "Insert -> Text Box yordamida"],
+    answer: "File -> Protect Document -> Encrypt with Password"
+  },
+  {
+    id: 72,
+    question: "72.Excel dasturi asosan nima uchun ishlatiladi?",
+    options: ["Matn tahrirlashnuchun", "Jadval ko'rinishda ma'lumotni tahlil qilish va hisob-kitoblar uchun", "Audio yozish uchun", "Video tahrirlash uchun"],
+    answer: "Jadval ko'rinishda ma'lumotni tahlil qilish va hisob-kitoblar uchun"
+  },
+  {
+    id: 73,
+    question: "73.Excel fayllarining kengaytmasi nima?",
+    options: ["docx", "pdf", "xlsx", "pptx"],
+    answer: "xlsx"
+  },
+  {
+    id: 74,
+    question: "74.Excelda formulani kiritish qanday belgidan boshlanadi?",
+    options: ["= belgisi bilan", "% belgisi bilan", "- belgisi bilan", "+ belgisi bilan"],
+    answer: "= belgisi bilan"
+  },
+  {
+    id: 75,
+    question: "75.Qanday funksiyalar asosiy matematik hisob-kitoblar uchun ishlatiladi?",
+    options: ["SUM, AVERAGE, MIN, MAX", "HEADER, FOOTER", "MACRO, RECORD", "COPY, PASTE"],
+    answer: "SUM, AVERAGE, MIN, MAX"
+  },
+  {
+    id: 76,
+    question: "76.Ustunlar harflar (A, B, C...) bilan belgilanadi.",
+    options: ["Belgilar bilan (#, $, %)", "Harflar bilan (A, B, C...)", "Yil sanasi bilan", "Raqamlar bilan (1, 2, 3...)"],
+    answer: "Harflar bilan (A, B, C...)"
+  },
+  {
+    id: 77,
+    question: "77.Excelda jadvalni qanday saqlash mumkin?",
+    options: ["Ctrl + W yoki Insert-> Saqlash menyusi orqali", "Ctrl + S yoki Fayl -> Saqlash menyusi orqali Ctrl + S yoki Fayl -> Saqlash menyusi orqali", "Ctrl + C yoki Insert -> Saqlash menyusi orqali", "Ctrl + C yoki Fayl -> Saqlash menyusi orqali"],
+    answer: "Ctrl + S yoki Fayl -> Saqlash menyusi orqali Ctrl + S yoki Fayl -> Saqlash menyusi orqali"
+  },
+  {
+    id: 78,
+    question: "78.Excelda katakdagi ma'lumotni nusxalash uchun qaysi tugmalar ishlatiladi?",
+    options: ["Ctrl + B va Ctrl + U", "Ctrl + C va Ctrl + V", "Shift + Enter", "Alt + F4"],
+    answer: "Ctrl + C va Ctrl + V"
+  },
+  {
+    id: 79,
+    question: "79. 81.Excelda ma'lumotlarni filtrlash qayerda amalga oshiriladi?",
+    options: ["View -> filter", "Help -> filter", "Data -> filter", "Insert -> chart"],
+    answer: "Data -> filter"
+  },
+  {
+    id: 80,
+    question: "80.Excelda ustun yoki qatorni yashirish qayerdan amalga oshiriladi?",
+    options: ["Ustun nomi yoki qator raqamiga o'ng tugma bosib, \"Hide\" ni tanlash", "\"Data\" menyusidagi Filter opsiyasi orqali", "\"View\" menyusidagi Zoom opsiyasi orqali", "\"Insert\" menyusidagi Table opsiyasi orqali"],
+    answer: "Ustun nomi yoki qator raqamiga o'ng tugma bosib, \"Hide\" ni tanlash"
+  },
+  {
+    id: 81,
+    question: "81. 83.PowerPoint dasturining asosiy vazifasi nima?",
+    options: ["Taqdimotlar yaratish uchun", "Kod yozish", "Video tahrirlash", "Jadval yaratish"],
+    answer: "Taqdimotlar yaratish uchun"
+  },
+  {
+    id: 82,
+    question: "82. 84.PowerPoint fayllarining kengaytmasi nima?",
+    options: [".xlsx", ".docx", ".pptx", ".exe"],
+    answer: ".pptx"
+  },
+  {
+    id: 83,
+    question: "83. 85.Slaydga matn qanday qo'shiladi?",
+    options: ["Insert -> chart", "Word'da Insert -> Page Number", "Insert -> Text Box", "Help -> filter"],
+    answer: "Insert -> Text Box"
+  },
+  {
+    id: 84,
+    question: "84.Qanday tugma yordamida taqdimotni ishga tushirish mumkin?",
+    options: ["Ctrl + Z", "Ctrl + V", "F5 tugmasi bilan", "Alt + F4"],
+    answer: "F5 tugmasi bilan"
+  },
+  {
+    id: 85,
+    question: "85. 87.Qaysi menyuda slayd dizayni tanlanadi?",
+    options: ["Insert menyusida", "Review menyusida", "File menyusida", "Design menyusida"],
+    answer: "Design menyusida"
+  },
+  {
+    id: 86,
+    question: "86. 88.PowerPointda rasmni slaydga qanday qo'shiladi?",
+    options: ["Home -> image menyusidan", "Insert -> chart menyusidan", "Insert -> Picture menyusidan", "Help -> filter menyusidan"],
+    answer: "Insert -> Picture menyusidan"
+  },
+  {
+    id: 87,
+    question: "87. 89. Animatsiya nima uchun kerak?",
+    options: ["Ovozli buyruq berish", "Rasm qo'shish", "Slayddagi obyektlarni harakatlantirish", "Matn rangini o'zgartirish"],
+    answer: "Slayddagi obyektlarni harakatlantirish"
+  },
+  {
+    id: 88,
+    question: "88. 90. Internet nima?",
+    options: ["Elektron qurilmalarni elektr bilan ta'minlash tizimi", "Global kompyuter tarmog'i bo'lib, ma'lumot almashuv imkonini beradi", "Faqat lokal hududdagi qurilmalarni ulash tizimi", "Faqatgina fayllarni zaxiralovchi ichki tarmoq"],
+    answer: "Global kompyuter tarmog'i bo'lib, ma'lumot almashuv imkonini beradi"
+  },
+  {
+    id: 89,
+    question: "89. 91.Veb-brauzer vazifasi nima?",
+    options: ["Veb-sahifalarni ko'rsatadi", "Fayllarni siqadi", "Elektron pochta yuboradi", "Video yozadi"],
+    answer: "Veb-sahifalarni ko'rsatadi"
+  },
+  {
+    id: 90,
+    question: "90. 93.Google Drive qanday xizmat turi?",
+    options: ["onlayn fayl saqlash va almashish xizmati", "Video platforma", "Ovozli aloqa tizimi", "Diskni formatlaydi"],
+    answer: "onlayn fayl saqlash va almashish xizmati"
+  },
+  {
+    id: 91,
+    question: "91. 93.YouTube qanday platforma?",
+    options: ["Faoliyat monitoring platformasi", "Matnli hujjat platformasi", "Video ko'rish va ulashish platformasi", "Faqat rasm yuklash uchun"],
+    answer: "Video ko'rish va ulashish platformasi"
+  },
+  {
+    id: 92,
+    question: "92. 94.Elektron pochta (email) nima uchun kerak?",
+    options: ["Email — elektron maktub yuborish va qabul qilish uchun ishlatiladi", "Matn yozish uchun", "Telefon raqamlarni saqlash uchun", "Video qo'ng'iroq qilish uchun"],
+    answer: "Email — elektron maktub yuborish va qabul qilish uchun ishlatiladi"
+  },
+  {
+    id: 93,
+    question: "93. 95.URL nima?",
+    options: ["Tashqi qurilma", "Internet manzil ko'rsatuvchi satr", "Elektron kitob formati", "Fayl format turi"],
+    answer: "Internet manzil ko'rsatuvchi satr"
+  },
+  {
+    id: 94,
+    question: "94. 96.Wi-Fi nima?",
+    options: ["Protsessor", "Fayl format turi", "Qattiq disk", "Simsiz internet ulanish"],
+    answer: "Simsiz internet ulanish"
+  },
+  {
+    id: 95,
+    question: "95. 95.URL nima?",
+    options: ["Fayl format turi", "Tashqi qurilma", "Elektron kitob formati", "Internet manzil ko'rsatuvchi satr"],
+    answer: "Internet manzil ko'rsatuvchi satr"
+  },
+  {
+    id: 96,
+    question: "96. 96.Wi-Fi nima?",
+    options: ["Simsiz internet ulanish", "Protsessor", "Qattiq disk", "Fayl format turi"],
+    answer: "Simsiz internet ulanish"
+  }
+];
+
+        // ----------------------------------------------------
+        // DASTUR MANTIG'I
+        // ----------------------------------------------------
+
+        class TestApp {
+            constructor(data) {
+                this.db = data;
+                
+                // Yodlash rejimi o'zgaruvchilari
+                this.studyIndex = 0;
+                
+                // Imtihon rejimi o'zgaruvchilari
+                this.examData = []; 
+                this.examAnswers = {}; 
+                this.examCurrentIndex = 0;
+            }
+
+            // Yordamchi: Ekranni almashtirish
+            showScreen(id) {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById(id).classList.add('active');
+                window.scrollTo(0, 0);
+            }
+
+            // Yordamchi: Arrayni aralashtirish (Random)
+            shuffle(array) {
+                let currentIndex = array.length, randomIndex;
+                while (currentIndex != 0) {
+                    randomIndex = Math.floor(Math.random() * currentIndex);
+                    currentIndex--;
+                    [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+                }
+                return array;
+            }
+
+            goHome() {
+                if(document.getElementById('home-screen').classList.contains('active')) return;
+                
+                if(confirm("Bosh sahifaga qaytasizmi? Joriy jarayon bekor qilinadi.")) {
+                    this.showScreen('home-screen');
+                }
+            }
+
+            // ----------------------------------------------------
+            // 1. YODLASH REJIMI
+            // ----------------------------------------------------
+
+            startStudyMode() {
+                if(this.db.length === 0) { alert("Testlar bazasi bo'sh!"); return; }
+                this.studyIndex = 0;
+                this.showScreen('study-screen');
+                this.loadStudyQuestion();
+            }
+
+            loadStudyQuestion() {
+                const q = this.db[this.studyIndex];
+                // Variantlarni har safar aralashtirish
+                const currentOptions = this.shuffle([...q.options]);
+
+                document.getElementById('study-counter').innerText = `${this.studyIndex + 1} / ${this.db.length}`;
+                document.getElementById('study-question-text').innerText = q.question;
+                
+                const optionsContainer = document.getElementById('study-options');
+                optionsContainer.innerHTML = '';
+
+                currentOptions.forEach((opt) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.innerText = opt;
+                    btn.onclick = () => this.checkStudyAnswer(btn, opt, q.answer);
+                    optionsContainer.appendChild(btn);
+                });
+
+                document.getElementById('study-next-btn').disabled = true;
+            }
+
+            checkStudyAnswer(btnElement, selectedOpt, correctOpt) {
+                // Agar allaqachon belgilangan bo'lsa (yashil bo'lsa), qayta bosishni oldini olish
+                if(document.querySelector('.option-btn.correct')) return;
+
+                if (selectedOpt === correctOpt) {
+                    btnElement.classList.add('correct');
+                    document.getElementById('study-next-btn').disabled = false;
+                } else {
+                    btnElement.classList.add('wrong');
+                }
+            }
+
+            studyNext() {
+                if (this.studyIndex < this.db.length - 1) {
+                    this.studyIndex++;
+                    this.loadStudyQuestion();
+                } else {
+                    alert("Tabriklaymiz! Barcha testlarni yodlab bo'ldingiz.");
+                    this.showScreen('home-screen');
+                }
+            }
+
+            studyPrev() {
+                if (this.studyIndex > 0) {
+                    this.studyIndex--;
+                    this.loadStudyQuestion();
+                    // Ortga qaytganda 'Keyingi' tugmasini ochiq qoldiramiz
+                    document.getElementById('study-next-btn').disabled = false;
+                }
+            }
+
+            // ----------------------------------------------------
+            // 2. IMTIHON (TEST YECHISH) REJIMI
+            // ----------------------------------------------------
+
+            startExamMode() {
+                if(this.db.length === 0) { alert("Testlar bazasi bo'sh!"); return; }
+
+                // 1. Barcha savollarni aralashtirish
+                const shuffledAll = this.shuffle([...this.db]);
+                
+                // 2. Maksimum 50 tasini olish (agar baza kichik bo'lsa, hammasini oladi)
+                const limit = Math.min(shuffledAll.length, 20);
+                
+                this.examData = shuffledAll.slice(0, limit).map(q => {
+                    return {
+                        ...q,
+                        // Variantlarni shu yerda fiksatsiya qilamiz (bir marta aralashadi)
+                        fixedOptions: this.shuffle([...q.options]) 
+                    };
+                });
+
+                this.examAnswers = {}; 
+                this.examCurrentIndex = 0;
+                
+                this.renderExamGrid();
+                this.loadExamQuestion();
+                this.showScreen('exam-screen');
+            }
+
+            renderExamGrid() {
+                const grid = document.getElementById('exam-grid');
+                grid.innerHTML = '';
+                
+                // CSS grid ustunlarini dinamik moslash (agar savol kam bo'lsa)
+                // Lekin siz "har safar 50 ta" degansiz, agar kam bo'lsa ham chiroyli turadi
+                
+                this.examData.forEach((_, idx) => {
+                    const el = document.createElement('div');
+                    let className = 'grid-item';
+                    
+                    if (idx === this.examCurrentIndex) className += ' active';
+                    if (this.examAnswers[idx] !== undefined) className += ' answered';
+                    
+                    el.className = className;
+                    el.innerText = idx + 1;
+                    el.onclick = () => this.jumpToQuestion(idx);
+                    grid.appendChild(el);
+                });
+            }
+
+            loadExamQuestion() {
+                const q = this.examData[this.examCurrentIndex];
+                const savedAnswer = this.examAnswers[this.examCurrentIndex];
+
+                // Headerdagi hisoblagich
+                document.getElementById('exam-counter').innerText = `Savol: ${this.examCurrentIndex + 1} / ${this.examData.length}`;
+                document.getElementById('exam-question-text').innerText = q.question;
+                
+                const container = document.getElementById('exam-options');
+                container.innerHTML = '';
+
+                q.fixedOptions.forEach((opt) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    
+                    // Oldin belgilangan javobni tiklash
+                    if (savedAnswer === opt) {
+                        btn.classList.add('selected');
+                    }
+
+                    btn.innerText = opt;
+                    btn.onclick = () => this.selectExamAnswer(opt);
+                    container.appendChild(btn);
+                });
+
+                // Gridni faqat vizual yangilash
+                this.renderExamGrid();
+            }
+
+            selectExamAnswer(optionValue) {
+                // Javobni saqlaymiz
+                this.examAnswers[this.examCurrentIndex] = optionValue;
+                
+                // UI da darhol ko'rsatish
+                const buttons = document.querySelectorAll('#exam-options .option-btn');
+                buttons.forEach(btn => {
+                    if (btn.innerText === optionValue) btn.classList.add('selected');
+                    else btn.classList.remove('selected');
+                });
+                
+                // Gridni rangini yangilash
+                this.renderExamGrid();
+            }
+
+            jumpToQuestion(index) {
+                this.examCurrentIndex = index;
+                this.loadExamQuestion();
+            }
+
+            examNext() {
+                if (this.examCurrentIndex < this.examData.length - 1) {
+                    this.examCurrentIndex++;
+                    this.loadExamQuestion();
+                }
+            }
+
+            examPrev() {
+                if (this.examCurrentIndex > 0) {
+                    this.examCurrentIndex--;
+                    this.loadExamQuestion();
+                }
+            }
+
+            finishExam() {
+                const total = this.examData.length;
+                const answeredCount = Object.keys(this.examAnswers).length;
+                
+                let message = "Testni yakunlab natijalarni ko'rasizmi?";
+                if (answeredCount < total) {
+                    message = `Diqqat! Siz ${total} ta savoldan faqat ${answeredCount} tasiga javob berdingiz.\n\nBaribir yakunlaysizmi?`;
+                }
+
+                if (confirm(message)) {
+                    this.calculateResults();
+                }
+            }
+
+            // ----------------------------------------------------
+            // 3. NATIJALARNI HISOBLASH
+            // ----------------------------------------------------
+
+            calculateResults() {
+                let correctCount = 0;
+                const resultContainer = document.getElementById('detailed-results');
+                resultContainer.innerHTML = '';
+
+                this.examData.forEach((q, idx) => {
+                    const userAnswer = this.examAnswers[idx];
+                    const isCorrect = userAnswer === q.answer;
+                    const isSkipped = userAnswer === undefined;
+                    
+                    if (isCorrect) correctCount++;
+
+                    // HTML element yaratish
+                    const item = document.createElement('div');
+                    item.className = 'result-item';
+                    
+                    if (isSkipped) {
+                        item.classList.add('skipped');
+                    }
+
+                    const skippedHtml = isSkipped ? '<span class="skipped-label">⚠️ Belgilanmagan</span>' : '';
+
+                    let optionsHTML = '';
+                    q.fixedOptions.forEach(opt => {
+                        let classStr = 'res-opt';
+                        let extra = '';
+
+                        if (opt === q.answer) {
+                            classStr += ' is-correct'; // Yashil
+                            extra = " (To'g'ri)";
+                        } else if (opt === userAnswer) {
+                            classStr += ' user-wrong'; // Qizil (User xatosi)
+                        }
+
+                        optionsHTML += `<div class="${classStr}">${opt}${extra}</div>`;
+                    });
+
+                    item.innerHTML = `
+                        ${skippedHtml}
+                        <h4>${idx + 1}. ${q.question}</h4>
+                        ${optionsHTML}
+                    `;
+                    resultContainer.appendChild(item);
+                });
+
+                // Natija raqamlari
+                const total = this.examData.length;
+                document.getElementById('res-score').innerText = correctCount;
+                document.getElementById('res-total').innerText = total;
+                document.getElementById('res-percent').innerText = Math.round((correctCount / total) * 100) + '%';
+                
+                this.showScreen('result-screen');
+            }
+        }
+
+        // Ilovani ishga tushirish
+        // Bu qism HTML yuklangandan so'ng ishlaydi, shuning uchun onclick funksiyalar bemalol "app" ni ko'radi.
+        const app = new TestApp(rawTests);
+
+    </script>
+</body>
+</html>
